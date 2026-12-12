@@ -35,8 +35,12 @@ class TestConversationManager:
             ),
         )
         conversation_data = ConversationTypeAdapter.dump_python(conversation, mode="json")
-        usage = conversation_data.pop("usage")
-        stored = Conversation.objects.create(**conversation_data, **usage)
+        stored = Conversation.objects.create(
+            conversation_id=conversation_data["conversation_id"],
+            messages=conversation_data["messages"],
+            deferred_tool_requests=conversation_data["deferred_tool_requests"],
+            **conversation_data["usage"],
+        )
 
         restored = Conversation.objects.get_conversation(conversation.conversation_id)
 
