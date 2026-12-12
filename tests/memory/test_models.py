@@ -43,7 +43,7 @@ class TestReceiptManager:
             directory=directory,
             operation_id=operation.id,
             fingerprint=operation.fingerprint,
-            version=None,
+            version="",
             kind=OperationKind.DELETE,
             existed=True,
         )
@@ -112,7 +112,7 @@ class TestModelConstraints:
             directory=second_directory,
             operation_id="op-repeat",
             fingerprint="unique-to-other-directory",
-            version=None,
+            version="",
             kind=OperationKind.DELETE,
             existed=True,
         )
