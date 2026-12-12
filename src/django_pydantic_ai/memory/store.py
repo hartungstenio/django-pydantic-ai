@@ -249,12 +249,15 @@ class DjangoModelStore:
             most `limit` entries.
         """
         validate_store_prefix(prefix)
+        # An explicit stepless slice selects the django-stubs overload that keeps a lazy queryset;
+        # Pyrefly cannot rule out a step on `[:limit]` and widens it to a list.
+        window: slice[None, int, None] = slice(None, limit)
         return [
             path
             async for path in StoredMemoryFile.objects.with_path_prefix(prefix)
             .filter(directory=self.directory)
             .order_by("path")
-            .values_list("path", flat=True)[:limit]
+            .values_list("path", flat=True)[window]
         ]
 
     async def search(  # noqa: PLR0913
@@ -288,11 +291,13 @@ class DjangoModelStore:
         if not query.split() or limit <= 0 or max_files <= 0 or max_chars <= 0 or max_file_chars <= 0:
             return MemorySearchResult(matches=[], scanned=0, truncated=False)
 
+        # See `list_paths` for why the slice is typed explicitly.
+        window: slice[None, int, None] = slice(None, max_files + 1)
         files = [
             f
             async for f in StoredMemoryFile.objects.with_path_prefix(prefix)
             .filter(directory=self.directory)
-            .order_by("path")[: max_files + 1]
+            .order_by("path")[window]
         ]
         result = await lexical_search(
             [(file.path, file.content[:max_file_chars]) for file in files],
